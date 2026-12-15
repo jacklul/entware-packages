@@ -1,5 +1,6 @@
 include $(TOPDIR)/rules.mk
 
+# https://github.com/openwrt/packages/blob/master/mail/msmtp/Makefile
 # https://github.com/Entware/entware-packages/blob/master/mail/msmtp/Makefile
 
 PKG_NAME:=msmtpd

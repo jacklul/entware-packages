@@ -17,9 +17,17 @@ if [ -d "$ROOT_DIR/.overrides" ]; then # better to use patches instead!
     cp -rfv "$ROOT_DIR/.overrides"/. .
 fi
 
-for arg in "$@"; do
+# Remove duplicated arguments (to prevent double patching)
+mapfile -t args < <(printf '%s\n' "$@" | awk '!seen[$0]++')
+
+# Patch packages that have a patch file
+for arg in "${args[@]}"; do
     if [ -f "$ROOT_DIR/.patches/$arg.patch" ]; then
-        git -C feeds/packages apply -v "$ROOT_DIR/.patches/$arg.patch"
+        if grep -Fq "a/package/" "$ROOT_DIR/.patches/$arg.patch"; then # patch core package
+            git -v "$ROOT_DIR/.patches/$arg.patch"
+        else # patch packages feed
+            git -C feeds/packages apply -v "$ROOT_DIR/.patches/$arg.patch"
+        fi
     fi
 
     # Special cases
